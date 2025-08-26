@@ -6,7 +6,7 @@
 /*   By: yimizare <yimizare@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/09 21:46:09 by yimizare          #+#    #+#             */
-/*   Updated: 2025/08/10 16:50:54 by yimizare         ###   ########.fr       */
+/*   Updated: 2025/08/23 15:33:26 by yimizare         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -354,33 +354,47 @@ void Multiplexer::handleClientWrite(int client_fd)
 
 const char* my_inet_ntop(int af, const void* src, char* dst, socklen_t size)
 {
-    if (af != AF_INET || !src || !dst || size < 16) {
-        return NULL; // Invalid parameters
+    if (af != AF_INET || !src || !dst || size < 16)
+	{
+        return NULL;
     }
-    
-    // Cast the source to unsigned char pointer to access individual bytes
+
     const unsigned char* addr = (const unsigned char*)src;
     
-    // Extract each byte of the IP address
-    // IPv4 addresses are stored in network byte order (big-endian)
-    unsigned char byte1 = addr[0];  // First octet
-    unsigned char byte2 = addr[1];  // Second octet
-    unsigned char byte3 = addr[2];  // Third octet
-    unsigned char byte4 = addr[3];  // Fourth octet
+    std::string result;
     
-    // Convert each byte to string and format as "xxx.xxx.xxx.xxx"
-    int written = snprintf(dst, size, "%u.%u.%u.%u", 
-                          (unsigned int)byte1,
-                          (unsigned int)byte2, 
-                          (unsigned int)byte3,
-                          (unsigned int)byte4);
-    
-    // Check if the conversion was successful
-    if (written < 0 || written >= (int)size) {
-        return NULL; // Buffer too small or error
+    for (int i = 0; i < 4; ++i)
+	{
+        if (i > 0) result += ".";
+        
+        unsigned int byte = addr[i];
+        std::string byte_str;
+
+        if (byte == 0)
+		{
+            byte_str = "0";
+        } 
+		else
+		{
+            while (byte > 0)
+			{
+                byte_str = char('0' + (byte % 10)) + byte_str;
+                byte /= 10;
+            }
+        }
+        result += byte_str;
     }
+    if (result.length() + 1 > size)
+	{
+        return NULL;
+    }
+
+    for (size_t i = 0; i < result.length(); ++i) {
+        dst[i] = result[i];
+    }
+    dst[result.length()] = '\0';
     
-    return dst; // Return pointer to the result string
+    return dst;
 }
 
 
