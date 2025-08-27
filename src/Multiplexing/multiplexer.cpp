@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   multiplexer.cpp                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yimizare <yimizare@student.42.fr>          +#+  +:+       +#+        */
+/*   By: amine <amine@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/09 21:46:09 by yimizare          #+#    #+#             */
-/*   Updated: 2025/08/23 15:33:26 by yimizare         ###   ########.fr       */
+/*   Updated: 2025/08/27 02:14:36 by amine            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -259,7 +259,6 @@ void Multiplexer::handleClientRead(int client_fd)
                         state.response_buffer = handle_redirection( "302", "/login");
                 else if (f_cgi)
                 {
-                    std::cout << "---------------------------" << state.request.getPath() << std::endl;
                     ParseResult isOk = isFileAndAccessible(state.request.getPath(), W_OK);
                     if (isOk != OK)
                     {
