@@ -6,7 +6,7 @@
 /*   By: yimizare <yimizare@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/02 18:13:25 by yimizare          #+#    #+#             */
-/*   Updated: 2025/08/21 17:27:30 by yimizare         ###   ########.fr       */
+/*   Updated: 2025/08/26 19:50:52 by yimizare         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -314,8 +314,6 @@ void ConfigParser::parse_max_body_size(ServerConfig &server, size_t i, std::vect
 			size *= 1024 * 1024 * 1024;
 		else if (!suffix.empty())
 			throw std::runtime_error("Unknown size suffix for client_max_body_size");
-		if (size > 2 * 1024 * 1024)
-			throw std::runtime_error("client_max_body_size is too large (max is 2MB)");
 	}
 	else
 		throw std::runtime_error("Invalid client_max_body_size value");
