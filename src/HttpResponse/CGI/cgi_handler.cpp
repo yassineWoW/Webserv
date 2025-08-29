@@ -110,7 +110,6 @@ std::string CGI_handler::handle_cgi(HttpRequest &request, bool is_post)
     if (url.size() >= 4 && url.substr(url.size() - 4) == ".php")
     {
         std::string php_interpreter = request.getLocation().cgi_pass;
-
         if (php_interpreter.empty())
         {
             std::cerr << "No PHP interpreter found!" << std::endl;
@@ -130,7 +129,6 @@ std::string CGI_handler::handle_cgi(HttpRequest &request, bool is_post)
     if (url.size() >= 3 && url.substr(url.size() - 3) == ".py")
     {
         std::string python_interpreter = request.getLocation().cgi_pass;
-        
         if (python_interpreter.empty())
             return HttpResponse::create_response(InternalError, "Python interpreter not found on server");
         
