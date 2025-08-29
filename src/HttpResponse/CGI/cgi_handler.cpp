@@ -84,7 +84,7 @@ std::pair<int, pid_t> CGI_handler::execute_cgi_script(const std::string& script_
         };
 
         execve(interpreter.c_str(), argv, &envp[0]);
-        perror("execve failed");
+        std::cerr << "execve: execve failed\n";
         _exit(1);
     }
     close(pipefd[1]);
