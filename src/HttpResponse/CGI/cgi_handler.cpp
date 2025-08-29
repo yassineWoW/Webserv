@@ -106,26 +106,20 @@ std::string CGI_handler::handle_cgi(HttpRequest &request, bool is_post)
 {
     std::string url = request.getUri();
     std::string script_path = request.getPath();
-    
-    std::cout << "CGI Debug - URL                       : " << url << std::endl;
-    std::cout << "CGI Debug - Script path               : " << script_path << std::endl;
 
     if (url.size() >= 4 && url.substr(url.size() - 4) == ".php")
     {
-        std::string php_interpreter = "/usr/bin/php-cgi";
-
+        std::string php_interpreter = request.getLocation().cgi_pass;
         if (php_interpreter.empty())
         {
             std::cerr << "No PHP interpreter found!" << std::endl;
             return HttpResponse::create_response(InternalError, "PHP interpreter not found on server");
         }
-        
-        std::cout << "Using PHP interpreter: " << php_interpreter << std::endl;
-        
+                
         int stdin_fd = -1;
         std::pair<int, pid_t> cgi_result = execute_cgi_script(script_path, php_interpreter, request, is_post, stdin_fd);
         if (cgi_result.first < 0)
-            return HttpResponse::create_response(InternalError, "Failed to start CGI process pp");
+            return HttpResponse::create_response(InternalError, "Failed to start CGI process");
         if (is_post)
             return "CGI_STARTED:" + to_string(cgi_result.first) + ":" + to_string(cgi_result.second) + ":" + to_string(stdin_fd);
         else
@@ -134,21 +128,7 @@ std::string CGI_handler::handle_cgi(HttpRequest &request, bool is_post)
     
     if (url.size() >= 3 && url.substr(url.size() - 3) == ".py")
     {
-        std::vector<std::string> python_paths;
-        python_paths.push_back("/usr/bin/python3");
-        python_paths.push_back("/usr/bin/python");
-        python_paths.push_back("/usr/local/bin/python3");
-        
-        std::string python_interpreter;
-        for (size_t i = 0; i < python_paths.size(); ++i)
-        {
-            if (access(python_paths[i].c_str(), X_OK) == 0)
-            {
-                python_interpreter = python_paths[i];
-                break;
-            }
-        }
-        
+        std::string python_interpreter = request.getLocation().cgi_pass;
         if (python_interpreter.empty())
             return HttpResponse::create_response(InternalError, "Python interpreter not found on server");
         

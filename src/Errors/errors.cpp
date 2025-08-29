@@ -112,7 +112,6 @@ std::string Errors::handle_error ( std::map<int, std::string> error_pages, Parse
     }
     else
         response = create_res( status, body, ".html");
-    std::cout << response <<std::endl;
     return ( response );
 };
 

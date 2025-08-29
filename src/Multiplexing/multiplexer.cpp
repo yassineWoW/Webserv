@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   multiplexer.cpp                                    :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: yimizare <yimizare@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/05/09 21:46:09 by yimizare          #+#    #+#             */
-/*   Updated: 2025/08/29 17:07:00 by yimizare         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "multiplexer.hpp"
 
 extern volatile sig_atomic_t stop_server;
@@ -259,7 +247,6 @@ void Multiplexer::handleClientRead(int client_fd)
                         state.response_buffer = handle_redirection( "302", "/login");
                 else if (f_cgi)
                 {
-                    std::cout << "---------------------------" << state.request.getPath() << std::endl;
                     ParseResult isOk = isFileAndAccessible(state.request.getPath(), W_OK);
                     if (isOk != OK)
                     {
