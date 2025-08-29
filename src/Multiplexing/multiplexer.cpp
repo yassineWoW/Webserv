@@ -47,7 +47,7 @@ int Multiplexer::SetupServerSocket(int port)
 			std::cerr << "Fatal: File descriptor limit reached during socket() (errno " << errno << ")." << std::endl;
 		}
 		else
-			perror("socket");
+			std::cerr << "socket: ";
 		throw std::runtime_error("Socket creation failure\n");
 	}
 	int opt = 1;
@@ -96,7 +96,8 @@ void Multiplexer::modifyEpollEvents(int fd, uint32_t events)
     struct epoll_event ev;
     ev.events = events;
     ev.data.fd = fd;
-    if (epoll_ctl(epoll_fd, EPOLL_CTL_MOD, fd, &ev) < 0) {
+    if (epoll_ctl(epoll_fd, EPOLL_CTL_MOD, fd, &ev) < 0)
+	{
         if (errno == ENOENT) {
             // FD not in epoll, this is expected in some cleanup scenarios
             return;
@@ -104,61 +105,13 @@ void Multiplexer::modifyEpollEvents(int fd, uint32_t events)
             // Bad file descriptor - fd was closed
             std::cerr << "Warning: Attempted to modify epoll events for closed fd " << fd << std::endl;
             return;
-        } else {
-            perror("epoll_ctl: mod");
+        } else
+		{
+            std::cerr << "epoll_ctl: mod" << std::endl;
         }
     }
 }
 
-//void Multiplexer::handleClientRead(int client_fd) 
-//{
-//	char buf[4096];
-//	ssize_t n = recv(client_fd, buf, sizeof(buf), 0);
-//	if (n == 0)
-//	{
-//		close(client_fd);
-//		client_states.erase(client_fd);
-//		return ;
-//	}
-//	if (n < 0)
-//	{
-//		if (errno == EAGAIN || errno == EWOULDBLOCK)
-//			return ;
-//		perror("recv error");
-//		close(client_fd);
-//    	client_states.erase(client_fd);
-//		return ;
-//	}
-//	ClientState &state = client_states[client_fd];
-//	state.buffer.append(buf,n);
-//	try
-//	{
-//		state.request.parse(state.buffer);
-//	}
-//	catch(const ParseResult& e)
-//	{
-//		if (e != OK && e != Incomplete)
-//           {
-//                state.response_buffer = "HTTP/1.1 400 BadRequest\r\n"
-//                        "Content-Length: 11\r\n"
-//                        "Content-Type: text/plain\r\n"
-//                        "\r\n"
-//                        "NOT FOUND!\n";
-//                state.request.setReadStatus( END );       
-//           }
-//	}
-	
-//	if (state.request.getReadStatus() == END)
-//	{
-//	    state.response_buffer = "HTTP/1.1 200 OK\r\n"
-//	    "Content-Length: 13\r\n"
-//	    "Content-Type: text/plain\r\n"
-//	    "\r\n"
-//	    "Hello, world!";
-//		std::cout << "Received body:\n" << state.request.getBody() << std::endl;
-//		modifyEpollEvents(client_fd, EPOLLOUT);
-//	}
-//}
 
 void Multiplexer::handleClientRead(int client_fd) 
 {
@@ -397,8 +350,8 @@ void	Multiplexer::handleNewConnection(int listen_fd)
 			std::cerr << "Fatal: File descriptor limit reached during accept() (errno " << errno << ")." << std::endl;
 		}
 		else
-		perror("accept");
-		throw std::runtime_error("Accept failure"); // or throw an exception
+			std::cerr << "accept: ";
+		throw std::runtime_error("Accept failure");
     }
     char ip[16];
 	my_inet_ntop(AF_INET, &(client_addr.sin_addr), ip, sizeof(ip));
@@ -410,7 +363,7 @@ void	Multiplexer::handleNewConnection(int listen_fd)
 	int flags = fcntl(client_fd, F_GETFL, 0);
 	if (flags < 0 || fcntl(client_fd, F_SETFL, flags | O_NONBLOCK) < 0)
     {
-		perror("fcntl");
+		std::cerr << "fcntl fail\n";
         close(client_fd);
         client_states.erase(client_fd);
         return;
@@ -420,7 +373,7 @@ void	Multiplexer::handleNewConnection(int listen_fd)
 	ev.data.fd = client_fd;
 	if (epoll_ctl(epoll_fd, EPOLL_CTL_ADD, client_fd, &ev) < 0)
 	{
-		perror("epoll_ctl: client_fd");
+		std::cerr << "epoll_ctl: client_fd\n";
 		close(client_fd);
 		client_states.erase(client_fd);
 		return ;
@@ -437,7 +390,7 @@ void Multiplexer::registerCgiFd(int cgi_fd, int client_fd)
     ev.events = EPOLLIN;
     ev.data.fd = cgi_fd;
     if (epoll_ctl(epoll_fd, EPOLL_CTL_ADD, cgi_fd, &ev) < 0) {
-        perror("epoll_ctl: add CGI fd");
+        std::cerr << "epoll_ctl: add CGI fd\n";
         close(cgi_fd);
         cgi_fd_to_client_fd.erase(cgi_fd);
         client_states[client_fd].is_cgi_running = false;
@@ -564,13 +517,13 @@ void Multiplexer::checkCgiTimeouts()
 
 void Multiplexer::run()
 {
-    epoll_fd = epoll_create1(EPOLL_CLOEXEC);
+    epoll_fd = epoll_create(1);
     if (epoll_fd < 0)
     {
         if (errno == EMFILE || errno == ENFILE)
             std::cerr << "Fatal: File descriptor limit reached (errno " << errno << ")." << std::endl;
         else
-            perror("epoll_create1");
+            std::cerr << "epoll_create: ";
         throw std::runtime_error("Failed to create epoll instance");
     }
     for (size_t i = 0; i < server_ports.size(); ++i)
@@ -584,7 +537,7 @@ void Multiplexer::run()
         ev.data.fd = fd;
         if (epoll_ctl(epoll_fd, EPOLL_CTL_ADD, fd, &ev) < 0)
 		{
-            perror("epoll_ctl: listen_fd");
+            std::cerr << "epoll_ctl: listen_fd: ";
             close(fd);
             throw std::runtime_error("Failed to add listen_fd to epoll");
         }
@@ -602,7 +555,7 @@ void Multiplexer::run()
         {
             if (errno == EINTR)
                 continue;
-            perror("epoll_wait");
+            std:: cerr << "epoll_wait\n";
             break;
         }
         if (n > 0) {
@@ -623,7 +576,7 @@ void Multiplexer::run()
                     if (ev & (EPOLLERR | EPOLLHUP))
                     {
                         // Handle CGI pipe errors/hangups
-                        std::cout << "CGI fd " << fd << " error or hangup" << std::endl;
+                        std::cerr << "CGI fd " << fd << " error or hangup" << std::endl;
                         cleanupCgiProcess(fd);
                     }
                 }
@@ -633,7 +586,7 @@ void Multiplexer::run()
                     // Check for errors first to avoid processing invalid fds
                     if (ev & (EPOLLERR | EPOLLHUP))
                     {
-                        std::cout << "Client fd " << fd << " error or hangup" << std::endl;
+                        std::cerr << "Client fd " << fd << " error or hangup" << std::endl;
                         epoll_ctl(epoll_fd, EPOLL_CTL_DEL, fd, NULL);
                         close(fd);
                         client_states.erase(fd);
