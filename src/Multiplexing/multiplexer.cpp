@@ -6,7 +6,7 @@
 /*   By: yimizare <yimizare@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/09 21:46:09 by yimizare          #+#    #+#             */
-/*   Updated: 2025/08/23 15:33:26 by yimizare         ###   ########.fr       */
+/*   Updated: 2025/08/29 17:07:00 by yimizare         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -692,5 +692,3 @@ void Multiplexer::run()
     if (epoll_fd >= 0)
         close(epoll_fd);
 }
-
-// No changes needed: epoll event loop already supports multiple clients.
