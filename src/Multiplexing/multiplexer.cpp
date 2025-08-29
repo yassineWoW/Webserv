@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   multiplexer.cpp                                    :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: amine <amine@student.42.fr>                +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/05/09 21:46:09 by yimizare          #+#    #+#             */
-/*   Updated: 2025/08/27 02:14:36 by amine            ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "multiplexer.hpp"
 
 extern volatile sig_atomic_t stop_server;
@@ -691,5 +679,3 @@ void Multiplexer::run()
     if (epoll_fd >= 0)
         close(epoll_fd);
 }
-
-// No changes needed: epoll event loop already supports multiple clients.
